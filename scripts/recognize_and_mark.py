@@ -4,7 +4,7 @@ import numpy as np
 from pathlib import Path
 import time
 import json
-from scripts.db_helper import mark_attendance, init_db
+from db_helper import mark_attendance, init_db
 
 HAAR_PATH = Path(__file__).resolve().parent.parent / "haarcascades" / "haarcascade_frontalface_default.xml"
 MODEL_PATH = Path(__file__).resolve().parent.parent / "models" / "lbph_model.yml"

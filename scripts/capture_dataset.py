@@ -2,7 +2,7 @@
 import cv2
 import os
 from pathlib import Path
-from scripts.db_helper import add_student, init_db
+from db_helper import add_student, init_db
 
 HAAR_PATH = Path(__file__).resolve().parent.parent / "haarcascades" / "haarcascade_frontalface_default.xml"
 DATASET_DIR = Path(__file__).resolve().parent.parent / "dataset"

@@ -1,22 +1,194 @@
 <!doctype html>
-<html>
-  <head>
-    <meta charset="utf-8"/>
-    <title>Attendance Dashboard</title>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Smart Attendance Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
-      body { font-family: Arial, sans-serif; padding: 20px; }
-      table { border-collapse: collapse; width: 60%; }
-      th, td { border: 1px solid #ddd; padding: 8px; }
-      th { background: #f2f2f2; }
+        body { background-color: #f8f9fa; }
+        .card { margin-bottom: 20px; }
+        .attendance-card { transition: transform 0.2s; }
+        .attendance-card:hover { transform: translateY(-5px); }
+        .navbar-brand { font-weight: bold; }
     </style>
-  </head>
-  <body>
-    <h1>Today's Attendance</h1>
-    <table>
-      <tr><th>Name</th><th>Roll</th><th>Time</th></tr>
-      {% for r in rows %}
-      <tr><td>{{ r[0] }}</td><td>{{ r[1] or "" }}</td><td>{{ r[2] }}</td></tr>
-      {% endfor %}
-    </table>
-  </body>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="#"><i class="fas fa-user-check"></i> Smart Attendance</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showAddStudentModal()"><i class="fas fa-user-plus"></i> Add Student</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="trainModel()"><i class="fas fa-cogs"></i> Train Model</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="markAttendance()"><i class="fas fa-camera"></i> Mark Attendance</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="card-title mb-0"><i class="fas fa-calendar-day"></i> Today's Attendance</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if rows %}
+                        <div class="row">
+                            {% for r in rows %}
+                            <div class="col-md-4 mb-3">
+                                <div class="card attendance-card border-success">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-user-circle fa-3x text-success mb-2"></i>
+                                        <h6 class="card-title">{{ r[0] }}</h6>
+                                        <p class="card-text">Roll: {{ r[1] or "N/A" }}</p>
+                                        <small class="text-muted">Time: {{ r[2] }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <div class="text-center text-muted">
+                            <i class="fas fa-info-circle fa-3x mb-3"></i>
+                            <p>No attendance marked today yet.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Student Modal -->
+    <div class="modal fade" id="addStudentModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-user-plus"></i> Add New Student</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addStudentForm">
+                        <div class="mb-3">
+                            <label for="studentName" class="form-label">Student Name</label>
+                            <input type="text" class="form-control" id="studentName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="studentRoll" class="form-label">Roll Number (Optional)</label>
+                            <input type="text" class="form-control" id="studentRoll">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="addStudent()">Add & Capture</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Modal -->
+    <div class="modal fade" id="statusModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-info-circle"></i> Status</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p id="statusMessage"></p>
+                    <div id="loadingSpinner" class="text-center" style="display: none;">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="sr-only">Loading...</span>
+                        </div>
+                        <p class="mt-2">Processing...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function showAddStudentModal() {
+            new bootstrap.Modal(document.getElementById('addStudentModal')).show();
+        }
+
+        async function addStudent() {
+            const name = document.getElementById('studentName').value;
+            const roll = document.getElementById('studentRoll').value;
+            if (!name.trim()) {
+                alert('Please enter a student name.');
+                return;
+            }
+            showLoading('Adding student and starting capture...');
+            try {
+                const response = await fetch('/add_student', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, roll })
+                });
+                const data = await response.json();
+                if (response.ok) {
+                    showStatus(data.message);
+                } else {
+                    showStatus('Error: ' + data.error);
+                }
+            } catch (error) {
+                showStatus('Error: ' + error.message);
+            }
+            bootstrap.Modal.getInstance(document.getElementById('addStudentModal')).hide();
+        }
+
+        async function trainModel() {
+            showLoading('Training model...');
+            try {
+                const response = await fetch('/train_model', { method: 'POST' });
+                const data = await response.json();
+                showStatus(data.message);
+            } catch (error) {
+                showStatus('Error: ' + error.message);
+            }
+        }
+
+        async function markAttendance() {
+            showLoading('Starting attendance marking...');
+            try {
+                const response = await fetch('/mark_attendance', { method: 'POST' });
+                const data = await response.json();
+                showStatus(data.message);
+            } catch (error) {
+                showStatus('Error: ' + error.message);
+            }
+        }
+
+        function showStatus(message) {
+            document.getElementById('loadingSpinner').style.display = 'none';
+            document.getElementById('statusMessage').innerText = message;
+            new bootstrap.Modal(document.getElementById('statusModal')).show();
+        }
+
+        function showLoading(message) {
+            document.getElementById('statusMessage').innerText = message;
+            document.getElementById('loadingSpinner').style.display = 'block';
+            new bootstrap.Modal(document.getElementById('statusModal')).show();
+        }
+    </script>
+</body>
 </html>
